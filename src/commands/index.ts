@@ -57,12 +57,16 @@ function registerCalculatorCommand(
   shortcuts: string[],
   configure: (command: Command, variant: CommandVariant) => void,
 ) {
+  // Use a Set to avoid duplicate command patterns
+  const patterns = new Set<string>();
   const definitions: Array<{ pattern: string; variant: CommandVariant }> = [
-    { pattern: `tools ${prefix} ${pattern}`, variant: "prefixed" },
-    ...shortcuts.map((shortcut) => ({ pattern: `tools ${shortcut}`, variant: "shortcut" as const })),
+    { pattern: pattern, variant: "prefixed" },
+    ...shortcuts.map((shortcut) => ({ pattern: shortcut, variant: "shortcut" as const })),
   ];
 
   for (const definition of definitions) {
+    if (patterns.has(definition.pattern)) continue;
+    patterns.add(definition.pattern);
     const command = cli.command(definition.pattern);
 
     if (definition.variant === "shortcut") {
@@ -78,7 +82,7 @@ function registerCalculatorCommand(
 export function registerCommands(cli: Command, options: { prefix: string; plugin: string }) {
   registerCalculatorCommand(
     cli,
-    options.prefix,
+    "",
     "gst [amount]",
     "Calculate GST for a base amount.",
     ["gst [amount]", "gts [amount]"],
@@ -86,16 +90,15 @@ export function registerCommands(cli: Command, options: { prefix: string; plugin
       command
         .option("-a, --amount <amount>", "Base amount to calculate GST for")
         .option("-r, --rate <rate>", "GST percentage to apply", DEFAULT_GST_RATE.toString())
-        .action((amount: string | undefined, cmd: Command) => {
+        .action((amount: string | undefined, options: GstOptionValues) => {
           try {
-            const actionOptions = cmd.opts<GstOptionValues>();
-            const amountInput = amount ?? actionOptions.amount;
+            const amountInput = amount ?? options.amount;
             if (!amountInput) {
               throw new Error("Provide an amount via positional argument or --amount.");
             }
 
             const baseAmount = parsePositiveNumber(amountInput, "amount");
-            const gstRate = parsePercentage(actionOptions.rate ?? DEFAULT_GST_RATE.toString(), "rate");
+            const gstRate = parsePercentage(options.rate ?? DEFAULT_GST_RATE.toString(), "rate");
 
             const gstAmount = (baseAmount * gstRate) / 100;
             const total = baseAmount + gstAmount;
@@ -113,21 +116,20 @@ export function registerCommands(cli: Command, options: { prefix: string; plugin
 
   registerCalculatorCommand(
     cli,
-    options.prefix,
+    "",
     "loan <principal> <term> [rate]",
     "Estimate loan EMI breakdown. Term is in months by default.",
     ["loan <principal> <term> [rate]"],
     (command) => {
       command
         .option("-u, --unit <unit>", `Term unit ("months" | "years")`, "months")
-        .action((principal: string, term: string, rate: string | undefined, cmd: Command) => {
+        .action((principal: string, term: string, rate: string | undefined, options: LoanOptionValues) => {
           try {
-            const actionOptions = cmd.opts<LoanOptionValues>();
             const loanPrincipal = parsePositiveNumber(principal, "principal");
             const termValue = parsePositiveNumber(term, "term");
-            const annualRate = parsePercentage(rate ?? actionOptions.rate ?? DEFAULT_LOAN_RATE.toString(), "rate");
+            const annualRate = parsePercentage(rate ?? options.rate ?? DEFAULT_LOAN_RATE.toString(), "rate");
 
-            const termUnit = (actionOptions.unit ?? "months").toLowerCase();
+            const termUnit = (options.unit ?? "months").toLowerCase();
             const totalMonths = termUnit.startsWith("year") ? termValue * 12 : termValue;
             const roundedMonths = Math.round(totalMonths);
             if (Math.abs(roundedMonths - totalMonths) > 0.0001) {
@@ -165,7 +167,7 @@ export function registerCommands(cli: Command, options: { prefix: string; plugin
 
   registerCalculatorCommand(
     cli,
-    options.prefix,
+    "",
     "discount <price> <percent>",
     "Compute effective price after discount.",
     ["discount <price> <percent>"],
