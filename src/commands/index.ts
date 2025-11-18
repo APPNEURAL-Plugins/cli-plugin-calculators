@@ -3,7 +3,7 @@ import { Command } from "commander";
 
 const DEFAULT_GST_RATE = 18;
 const DEFAULT_LOAN_RATE = 9.5;
-type GstOptionValues = { rate?: string };
+type GstOptionValues = { rate?: string; amount?: string };
 type LoanOptionValues = { rate?: string; unit?: string };
 type CommandVariant = "prefixed" | "shortcut";
 const numberFormatter = new Intl.NumberFormat(undefined, {
@@ -79,16 +79,22 @@ export function registerCommands(cli: Command, options: { prefix: string; plugin
   registerCalculatorCommand(
     cli,
     options.prefix,
-    "gst <amount>",
+    "gst [amount]",
     "Calculate GST for a base amount.",
-    ["gst <amount>", "gts <amount>"],
+    ["gst [amount]", "gts [amount]"],
     (command) => {
       command
+        .option("-a, --amount <amount>", "Base amount to calculate GST for")
         .option("-r, --rate <rate>", "GST percentage to apply", DEFAULT_GST_RATE.toString())
-        .action((amount: string, cmd: Command) => {
+        .action((amount: string | undefined, cmd: Command) => {
           try {
             const actionOptions = cmd.opts<GstOptionValues>();
-            const baseAmount = parsePositiveNumber(amount, "amount");
+            const amountInput = amount ?? actionOptions.amount;
+            if (!amountInput) {
+              throw new Error("Provide an amount via positional argument or --amount.");
+            }
+
+            const baseAmount = parsePositiveNumber(amountInput, "amount");
             const gstRate = parsePercentage(actionOptions.rate ?? DEFAULT_GST_RATE.toString(), "rate");
 
             const gstAmount = (baseAmount * gstRate) / 100;
