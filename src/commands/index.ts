@@ -59,23 +59,11 @@ function registerCalculatorCommand(
 ) {
   // Use a Set to avoid duplicate command patterns
   const patterns = new Set<string>();
-  const definitions: Array<{ pattern: string; variant: CommandVariant }> = [
-    { pattern: pattern, variant: "prefixed" },
-    ...shortcuts.map((shortcut) => ({ pattern: shortcut, variant: "shortcut" as const })),
-  ];
-
-  for (const definition of definitions) {
-    if (patterns.has(definition.pattern)) continue;
-    patterns.add(definition.pattern);
-    const command = cli.command(definition.pattern);
-
-    if (definition.variant === "shortcut") {
-      command.description(`${description} (calculators plugin)`);
-    } else {
-      command.description(description);
-    }
-
-    configure(command, definition.variant);
+  // Only register the main pattern, not shortcuts, to avoid duplicate commands
+  if (!cli.commands.some(cmd => cmd.name() === pattern.split(' ')[0])) {
+    const command = cli.command(pattern);
+    command.description(description);
+    configure(command, "prefixed");
   }
 }
 
