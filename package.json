@@ -13,8 +13,8 @@
     "@appneural/cli": "*"
   },
   "dependencies": {
-    "commander": "^12.0.0",
-    "chalk": "^5.0.0"
+    "chalk": "^5.0.0",
+    "commander": "^12.0.0"
   },
   "publishConfig": {
     "access": "public"
@@ -32,6 +32,7 @@
     "README.md"
   ],
   "devDependencies": {
+    "@types/node": "^24.10.1",
     "typescript": "^5.6.3"
   }
 }
