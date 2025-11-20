@@ -1,0 +1,9 @@
+platform :ios, '13.0'
+project File.join(__dir__, 'DummyApp.xcodeproj')
+
+use_frameworks!
+
+# Dummy target to allow `pod install` to succeed in this plugin repo.
+target 'DummyApp' do
+  # Add pods here if needed.
+end
