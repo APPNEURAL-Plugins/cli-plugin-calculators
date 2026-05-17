@@ -14,7 +14,7 @@ This plugin provides financial, mathematical, probability, and fitness calculato
 ## Installation
 
 ```bash
-npm install @appneural/plugin-calculators
+npm install @appneural/cli-plugin-calculators
 ```
 
 ## Available Commands (using anx tools)

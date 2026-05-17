@@ -1,5 +1,5 @@
 {
-  "name": "@appneural/plugin-calculators",
+  "name": "@appneural/cli-plugin-calculators",
   "version": "0.1.15",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
