@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-This plugin provides financial, mathematical, probability, and fitness calculators for the Appneural platform. It enables users to perform quick calculations and checks using intelligent commands.
+This plugin provides financial, mathematical, probability, and fitness calculators for the APPNEURAL platform. It enables users to perform quick calculations and checks using intelligent commands.
 
 ## Benefits
 
